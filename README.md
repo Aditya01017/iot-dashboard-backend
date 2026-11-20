@@ -1,10 +1,68 @@
-# IoT Dashboard Backend
+# IoT Dashboard API
 
-The Node.js, Express, and MongoDB API for Aditya Jain's IoT device monitoring dashboard.
+Maintained by [Aditya Jain](https://github.com/Aditya01017). This repository is the Node.js API for the [IoT Dashboard frontend](https://github.com/Aditya01017/iot-dashboard-frontend).
 
-- Maintainer: [Aditya Jain](https://github.com/Aditya01017)
-- Frontend: [iot-dashboard-frontend](https://github.com/Aditya01017/iot-dashboard-frontend)
+The API provides account authentication, device management, historical sensor readings, alert rules, MQTT ingestion, and authenticated Socket.IO updates. It is a portfolio and local development project; the included anonymous MQTT broker configuration is bound to localhost and is not suitable for deployment.
 
-## Run locally
+## Stack
 
-Install dependencies with `npm ci`, configure the environment variables required by the application, then run `npm run dev` for development or `npm start` to start the server.
+- Node.js 20.19+, Express, MongoDB, and Mongoose
+- JWT access and refresh tokens; bcrypt password hashing
+- MQTT device ingestion and Socket.IO updates
+- Optional SMTP password reset; alert email delivery is a logged demo stub
+
+## Local setup
+
+1. Install Node.js 20.19+, MongoDB, and Mosquitto.
+2. Install packages and create a local environment file:
+
+   ```bash
+   npm ci
+   cp .env.example .env
+   ```
+
+3. Set `JWT_SECRET` to a unique random value with at least 32 characters. Configure SMTP settings if password reset email should be enabled. Keep `.env` private.
+4. Start MongoDB, then start the local-only Mosquitto broker in another terminal:
+
+   ```bash
+   mosquitto -c mosquitto.conf -v
+   ```
+
+5. Add sample data and start the API:
+
+   ```bash
+   npm run seed:devices
+   npm run seed:sensors
+   npm run dev
+   ```
+
+6. Start the device simulator in another terminal with `node simulator.js`.
+
+The API defaults to `http://localhost:5001`. Set `CORS_ORIGINS` to a comma-separated list of exact trusted frontend origins outside local development. The MQTT client validates payload shapes and sensor ranges; when using `mqtts://`, normal certificate verification remains enabled.
+
+## Accounts and permissions
+
+Registration creates a viewer account. To grant an account admin access, register it first and run this operator-only command from the backend folder:
+
+```bash
+npm run promote-admin -- admin@example.com
+```
+
+Only admins can create, edit, or remove devices and alert rules. All API routes except register, login, password reset, and refresh require an access token. Socket.IO also requires an active access token.
+
+## API overview
+
+Base URL: `http://localhost:5001/api`
+
+- `/auth`: register, sign in, sign out, refresh, profile, and password reset
+- `/devices`: list, read, create, update, remove, and summarize devices
+- `/sensors`: latest readings, history, aggregation, and CSV export
+- `/alerts`: alert history and admin-managed alert rules
+
+Devices publish JSON to `iot/devices/<serialNumber>/sensors`, for example:
+
+```json
+{"temperature":72.5,"humidity":45,"pressure":1012,"motion":0}
+```
+
+Use production-grade MQTT authentication and TLS, a managed MongoDB deployment, HTTPS, and real alert email delivery before exposing a deployment to users.

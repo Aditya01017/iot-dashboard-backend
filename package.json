@@ -1,13 +1,25 @@
 {
   "name": "iot-dashboard-backend",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "Authenticated REST and MQTT API for an IoT device monitoring dashboard",
+  "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "nodemon server.js"
+    "dev": "node --watch server.js",
+    "seed:devices": "node seedDevices.js",
+    "seed:sensors": "node seedSensors.js",
+    "promote-admin": "node makeAdmin.js"
   },
-  "keywords": [],
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "keywords": [
+    "iot",
+    "mqtt",
+    "dashboard",
+    "express",
+    "mongodb"
+  ],
   "author": "Aditya Jain <147207523+Aditya01017@users.noreply.github.com>",
   "license": "ISC",
   "type": "commonjs",
@@ -16,11 +28,16 @@
     "cors": "^2.8.6",
     "dotenv": "^17.3.1",
     "express": "^5.2.1",
+    "express-rate-limit": "^8.7.5",
+    "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
-    "mongoose": "^9.3.0"
+    "mongoose": "^9.3.0",
+    "mqtt": "^5.15.1",
+    "nodemailer": "^10.6.1",
+    "socket.io": "^4.8.3"
   },
   "devDependencies": {
-    "nodemon": "^3.1.14"
+    "socket.io-client": "^4.8.4"
   },
   "repository": {
     "type": "git",

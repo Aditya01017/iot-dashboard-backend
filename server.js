@@ -1,30 +1,32 @@
-const express = require('express')
 const dotenv = require('dotenv')
-const cors = require('cors')
-const mongoose = require('mongoose')
-const authRoutes = require('./routes/authRoutes')
-const assetRoutes = require('./routes/assetRoutes')
-
 dotenv.config()
 
-const app = express()
+const http = require('http')
+const mongoose = require('mongoose')
+const app = require('./src/app')
+const { initSocket } = require('./src/socket/socketManager')
+const { initMqtt } = require('./src/mqtt/mqttClient')
+const { getMongoUri } = require('./src/config/mongo')
 
-app.use(cors()) 
-app.use(express.json())
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+  throw new Error('JWT_SECRET must be configured with at least 32 characters')
+}
 
-app.use('/api/auth', authRoutes)
-app.use('/api/assets', assetRoutes)
+const server = http.createServer(app)
 
-app.get('/', (req, res) => {
-  res.json({ message: 'IoT Dashboard API is running' })
-})
+// attach socket.io to the http server
+initSocket(server)
 
 const PORT = process.env.PORT || 5000
 
-mongoose.connect(process.env.MONGO_URI)
+mongoose.connect(getMongoUri())
   .then(() => {
     console.log('MongoDB connected successfully')
-    app.listen(PORT, () => {
+
+    // start the mqtt subscriber after the db is ready
+    initMqtt()
+
+    server.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`)
     })
   })

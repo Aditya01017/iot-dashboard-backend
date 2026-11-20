@@ -7,19 +7,21 @@ const userSchema = new mongoose.Schema(
     name: {
       type: String,
       required: [true, 'Name is required'],
-      trim: true
+      trim: true,
+      maxlength: 100,
     },
     email: {
       type: String,
       required: [true, 'Email is required'],
       unique: true,
       lowercase: true,
-      trim: true
+      trim: true,
+      match: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
     },
     password: {
       type: String,
       required: [true, 'Password is required'],
-      minlength: [6, 'Password must be at least 6 characters']
+      minlength: [8, 'Password must be at least 8 characters'],
     },
     role: {
       type: String,
@@ -27,7 +29,8 @@ const userSchema = new mongoose.Schema(
       default: 'viewer'
     },
     resetPasswordToken: String,
-    resetPasswordExpire: Date
+    resetPasswordExpire: Date,
+    tokenVersion: { type: Number, default: 0, select: false },
   },
   { timestamps: true }
 )
