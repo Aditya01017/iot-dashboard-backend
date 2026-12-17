@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 const SensorReading = require('../models/SensorReading');
 const { isObjectId, parsePositiveInteger, validDateRange } = require('../utils/requestValidation');
 
-const sensorTypes = ['temperature', 'humidity', 'motion', 'pressure'];
+const { SENSOR_TYPES: sensorTypes } = require('../config/sensors');
 const reportError = (error, res) => {
   if (error.name === 'CastError' || error.name === 'ValidationError') {
     return res.status(400).json({ success: false, message: 'Sensor query is invalid.' });

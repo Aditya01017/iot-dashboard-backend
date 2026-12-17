@@ -6,13 +6,15 @@ const { getMongoUri } = require('./src/config/mongo');
 
 dotenv.config();
 
-const types = ['temperature', 'humidity', 'motion', 'pressure'];
-const units = { temperature: 'F', humidity: '%', motion: '', pressure: 'hPa' };
+const { SENSORS, SENSOR_TYPES: types } = require('./src/config/sensors');
+
+const units = Object.fromEntries(types.map((type) => [type, SENSORS[type].unit]));
 const sampleValue = (type, deviceIndex, hourIndex) => {
   const seed = (deviceIndex + 1) * 37 + (hourIndex + 1) * 19;
   if (type === 'temperature') return 65 + (seed % 21);
   if (type === 'humidity') return 40 + (seed % 31);
   if (type === 'motion') return seed % 4 === 0 ? 1 : 0;
+  if (type === 'light') return 200 + (seed % 601);
   return 1000 + (seed % 51);
 };
 

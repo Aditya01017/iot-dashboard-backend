@@ -13,6 +13,21 @@ const seedDevices = [
   { name: 'Conveyor Motor E5', serialNumber: 'SN-005', type: 'Conveyor Motor', location: 'Assembly', firmware: 'v3.1' },
 ];
 
+// 40 more devices spread across the plant, numbered SN-006 to SN-045
+const deviceTypes = ['Generator Module', 'HVAC Unit', 'Sensor Array', 'Pump Station', 'Conveyor Motor'];
+const zones = ['Zone A', 'Zone B', 'Assembly', 'Water Plant', 'Warehouse', 'External'];
+for (let i = 6; i <= 45; i += 1) {
+  const type = deviceTypes[i % deviceTypes.length];
+  const serial = String(i).padStart(3, '0');
+  seedDevices.push({
+    name: `${type} ${serial}`,
+    serialNumber: `SN-${serial}`,
+    type,
+    location: zones[i % zones.length],
+    firmware: 'v2.0',
+  });
+}
+
 const run = async () => {
   try {
     await mongoose.connect(getMongoUri());

@@ -4,6 +4,22 @@ Maintained by [Aditya Jain](https://github.com/Aditya01017). This repository is 
 
 The API provides account authentication, device management, historical sensor readings, alert rules, MQTT ingestion, and authenticated Socket.IO updates. It is a portfolio and local development project; the included anonymous MQTT broker configuration is bound to localhost and is not suitable for deployment.
 
+## Architecture
+
+```mermaid
+flowchart TD
+  Sensors[Devices or simulator] --> Broker[Mosquitto]
+  Broker -->|MQTT| Worker[Node.js subscriber]
+  Worker -->|Readings and status| DB[(MongoDB)]
+  Worker --> Rules[Alert engine]
+  Rules --> DB
+  Worker -->|Socket.IO events| UI[React dashboard]
+  UI -->|History and management| API[Express API]
+  API --> DB
+```
+
+The subscriber maps serial numbers to device IDs, persists readings and evaluates alert rules. History queries use device and timestamp indexes. A TTL index expires old readings after roughly 30 days. Live updates are broadcast to connected clients. Room subscriptions do not filter those broadcasts.
+
 ## Stack
 
 - Node.js 20.19+, Express, MongoDB, and Mongoose
@@ -28,7 +44,7 @@ The API provides account authentication, device management, historical sensor re
    mosquitto -c mosquitto.conf -v
    ```
 
-5. Add sample data and start the API:
+5. Add sample data (45 devices and 24 hours of readings for each sensor type) and start the API:
 
    ```bash
    npm run seed:devices
@@ -62,7 +78,9 @@ Base URL: `http://localhost:5001/api`
 Devices publish JSON to `iot/devices/<serialNumber>/sensors`, for example:
 
 ```json
-{"temperature":72.5,"humidity":45,"pressure":1012,"motion":0}
+{"temperature":72.5,"humidity":45,"pressure":1012,"motion":0,"light":450}
 ```
+
+Five sensor types are supported: temperature, humidity, pressure, motion and light. They are listed once in `src/config/sensors.js` (unit and valid range); the frontend list is in `src/constants/sensors.js`.
 
 Use production-grade MQTT authentication and TLS, a managed MongoDB deployment, HTTPS, and real alert email delivery before exposing a deployment to users.

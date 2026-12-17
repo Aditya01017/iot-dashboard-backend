@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { SENSOR_TYPES } = require('../config/sensors');
 
 const alertRuleSchema = new mongoose.Schema({
   deviceId: {
@@ -8,7 +9,7 @@ const alertRuleSchema = new mongoose.Schema({
   },
   sensorType: {
     type: String,
-    enum: ['temperature', 'humidity', 'motion', 'pressure'],
+    enum: SENSOR_TYPES,
     required: true
   },
   condition: {
@@ -33,5 +34,8 @@ const alertRuleSchema = new mongoose.Schema({
     type: String
   }
 }, { timestamps: true });
+
+// The alert engine runs this exact lookup for every incoming sensor reading.
+alertRuleSchema.index({ deviceId: 1, sensorType: 1, active: 1 });
 
 module.exports = mongoose.model('AlertRule', alertRuleSchema);

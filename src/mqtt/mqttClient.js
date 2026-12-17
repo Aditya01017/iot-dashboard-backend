@@ -4,21 +4,14 @@ const SensorReading = require('../models/SensorReading');
 const { evaluate } = require('../alertEngine');
 const { getIo } = require('../socket/socketManager');
 
-// pick a unit based on the sensor type
-const getUnit = (type) => {
-  if (type === 'temperature') return 'F';
-  if (type === 'humidity') return '%';
-  if (type === 'pressure') return 'hPa';
-  return '';
-};
+const { SENSORS } = require('../config/sensors');
+
+const getUnit = (type) => SENSORS[type].unit;
 
 const DEVICE_SERIAL_PATTERN = /^[A-Za-z0-9._-]{1,64}$/;
-const SENSOR_LIMITS = {
-  temperature: [-100, 250],
-  humidity: [0, 100],
-  motion: [0, 1],
-  pressure: [0, 200000],
-};
+const SENSOR_LIMITS = Object.fromEntries(
+  Object.entries(SENSORS).map(([type, { min, max }]) => [type, [min, max]])
+);
 let deviceMap = new Map();
 let offlineChecker;
 
@@ -93,7 +86,12 @@ const initMqtt = async () => {
       if (readingsToSave.length === 0) return;
 
       // the device just sent us data so mark it online
-      await Device.findByIdAndUpdate(deviceId, { status: 'online', lastSeen: new Date() });
+      const knownDevice = await Device.findByIdAndUpdate(deviceId, { status: 'online', lastSeen: new Date() });
+      if (!knownDevice) {
+        // the device was deleted after we cached it: forget it and drop the message
+        deviceMap.delete(serialNumber);
+        return;
+      }
 
       const io = getIo();
       io.emit('device:status', { deviceId, status: 'online', lastSeen: new Date() });
@@ -143,9 +141,15 @@ const startOfflineChecker = () => {
 
       const io = getIo();
       for (let d of staleDevices) {
-        d.status = 'offline';
-        await d.save();
-        io.emit('device:status', { deviceId: d._id, status: 'offline', lastSeen: d.lastSeen });
+        // Re-check the condition inside the update itself. If the device sent data
+        // after the find above, lastSeen is fresh, nothing matches, and it stays online.
+        const result = await Device.updateOne(
+          { _id: d._id, status: 'online', lastSeen: { $lt: cutoff } },
+          { $set: { status: 'offline' } },
+        );
+        if (result.modifiedCount === 1) {
+          io.emit('device:status', { deviceId: d._id, status: 'offline', lastSeen: d.lastSeen });
+        }
       }
     } catch (err) {
       console.error('offline check failed', err);

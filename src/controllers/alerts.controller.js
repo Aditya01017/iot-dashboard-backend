@@ -2,7 +2,7 @@ const Alert = require('../models/Alert');
 const AlertRule = require('../models/AlertRule');
 const { isObjectId, isPlainObject, parsePositiveInteger, validDateRange } = require('../utils/requestValidation');
 
-const sensorTypes = ['temperature', 'humidity', 'motion', 'pressure'];
+const { SENSOR_TYPES: sensorTypes } = require('../config/sensors');
 const severities = ['info', 'warning', 'critical'];
 const conditions = ['gt', 'lt', 'gte', 'lte', 'eq'];
 const reportError = (error, res, operation) => {

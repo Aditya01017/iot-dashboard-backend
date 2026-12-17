@@ -1,4 +1,7 @@
 const Device = require('../models/Device');
+const SensorReading = require('../models/SensorReading');
+const AlertRule = require('../models/AlertRule');
+const Alert = require('../models/Alert');
 const { escapeRegex, isObjectId, isPlainObject, parsePositiveInteger } = require('../utils/requestValidation');
 
 const allowedFields = ['name', 'serialNumber', 'type', 'location', 'firmware', 'ipAddress', 'meta', 'status'];
@@ -100,6 +103,12 @@ exports.deleteDevice = async (req, res) => {
   try {
     const device = await Device.findByIdAndDelete(req.params.id);
     if (!device) return res.status(404).json({ success: false, message: 'Device not found.' });
+    // MongoDB has no foreign keys, so remove the device's readings, rules and alerts here.
+    await Promise.all([
+      SensorReading.deleteMany({ deviceId: device._id }),
+      AlertRule.deleteMany({ deviceId: device._id }),
+      Alert.deleteMany({ deviceId: device._id }),
+    ]);
     return res.status(200).json({ success: true, message: 'Device deleted.' });
   } catch (error) {
     return getErrorResponse(error, res, 'Deleting device');

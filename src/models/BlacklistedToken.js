@@ -2,9 +2,11 @@ const mongoose = require('mongoose');
 
 // when a user logs out we store their token here so it cant be used again
 const blacklistedTokenSchema = new mongoose.Schema({
+  // looked up by exact value on every authenticated request, so it needs an index
   token: {
     type: String,
-    required: true
+    required: true,
+    index: true
   },
   expiresAt: {
     type: Date,

@@ -42,4 +42,8 @@ const alertSchema = new mongoose.Schema({
   }
 });
 
+// The alert list is always sorted newest first, with or without a device filter.
+alertSchema.index({ triggeredAt: -1 });
+alertSchema.index({ deviceId: 1, triggeredAt: -1 });
+
 module.exports = mongoose.model('Alert', alertSchema);

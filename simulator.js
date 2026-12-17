@@ -44,13 +44,14 @@ const start = async () => {
           temperature: rand(60, 90),
           humidity: rand(30, 70),
           pressure: rand(1000, 1050),
-          motion: Math.random() > 0.7 ? 1 : 0
+          motion: Math.random() > 0.7 ? 1 : 0,
+          light: rand(200, 800)
         };
 
         const topic = `iot/devices/${d.serialNumber}/sensors`;
         client.publish(topic, JSON.stringify(payload));
-        console.log('sent', topic, payload);
       }
+      console.log(`sent readings for ${devices.length} devices`);
     }, 3000);
   });
 
